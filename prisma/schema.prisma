@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id             Int       @id @default(autoincrement())
+  user_id        String
+  name           String
+  phone          String
+  email          String?
+  company        String?
+  notes          String?
+  status         String    @default("new")
+  next_call_date DateTime?
+  custom_fields  Json?     @default("{}")
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  tasks          Task[]
+  interactions   Interaction[]
+
+  @@index([user_id])
+}
+
+model Task {
+  id             Int       @id @default(autoincrement())
+  user_id        String
+  title          String
+  status         String    @default("À faire") // À faire, En cours, Terminé
+  type           String    @default("Autre")   // Appel, Email, Administratif, Autre
+  priority       String    @default("Moyenne") // Basse, Moyenne, Haute
+  deadline       DateTime
+  lead_id        Int?
+  lead           Lead?     @relation(fields: [lead_id], references: [id], onDelete: Cascade)
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+
+  @@index([user_id])
+  @@index([lead_id])
+}
+
+model Interaction {
+  id              Int      @id @default(autoincrement())
+  lead_id         Int
+  lead            Lead     @relation(fields: [lead_id], references: [id], onDelete: Cascade)
+  type            String   // Appel réalisé, NRP, Rappel programmé, RDV obtenu
+  note            String?
+  resultingStatus String
+  created_at      DateTime @default(now())
+
+  @@index([lead_id])
+}
