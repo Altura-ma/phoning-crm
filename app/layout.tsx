@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 
 import VantaBackground from "@/components/VantaBackground";
 import { Toaster } from "@/components/ui/toaster";
+import { Analytics } from "@vercel/analytics/next";
 
 export default function RootLayout({
   children,
@@ -34,6 +35,7 @@ export default function RootLayout({
           {children}
         </div>
         <Toaster />
+        <Analytics />
       </body>
 
     </html>
